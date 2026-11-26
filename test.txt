@@ -1,0 +1,103 @@
+# 1. POST /api/links — 201 Created (успішне створення посилання)
+curl -X 'POST' \
+  'http://localhost:8080/api/links' \
+  -H 'accept: */*' \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "url": "https://expressjs.com",
+  "alias": "express-docs"
+}'
+
+# 2. POST /api/links — 409 Conflict (повторний запит із тим самим alias)
+curl -X 'POST' \
+  'http://localhost:8080/api/links' \
+  -H 'accept: */*' \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "url": "https://expressjs.com",
+  "alias": "express-docs"
+}'
+
+# 3. POST /api/links — 400 Bad Request (некоректний URL)
+curl -X 'POST' \
+  'http://localhost:8080/api/links' \
+  -H 'accept: */*' \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "url": "not-a-url"
+}'
+
+# 4. GET /api/links — 200 OK (список усіх посилань)
+curl -X 'GET' \
+  'http://localhost:8080/api/links' \
+  -H 'accept: */*'
+
+# 5. GET /api/links/{code} — 200 OK (інформація про існуюче посилання)
+curl -X 'GET' \
+  'http://localhost:8080/api/links/express-docs' \
+  -H 'accept: */*'
+
+# 6. GET /api/links/{code} — 404 Not Found (неіснуючий код)
+curl -X 'GET' \
+  'http://localhost:8080/api/links/my-express' \
+  -H 'accept: */*'
+
+# 7. PATCH /api/links/{code} — 200 OK (оновлення оригінальної адреси)
+curl -X 'PATCH' \
+  'http://localhost:8080/api/links/express-docs' \
+  -H 'accept: */*' \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "url": "https://nodejs.org"
+}'
+
+# 8. PATCH /api/links/{code} — 404 Not Found (оновлення неіснуючого коду)
+curl -X 'PATCH' \
+  'http://localhost:8080/api/links/express-docss' \
+  -H 'accept: */*' \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "url": "https://nodejs.org"
+}'
+
+# 9. PATCH /api/links/{code} — 400 Bad Request (некоректний протокол у URL)
+curl -X 'PATCH' \
+  'http://localhost:8080/api/links/express-docs' \
+  -H 'accept: */*' \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "url": "ftp://wrong"
+}'
+
+# 10. GET /{code} — 404 Not Found (перенаправлення за неіснуючим кодом)
+curl -X 'GET' \
+  'http://localhost:8080/unknow' \
+  -H 'accept: */*'
+
+# 11. GET /{code} — 302 Found (перенаправлення та збільшення лічильника clicks)
+curl -i http://localhost:8080/express-docs
+
+# 12. DELETE /api/links/{code} — 204 No Content (успішне видалення)
+curl -X 'DELETE' \
+  'http://localhost:8080/api/links/express-docs' \
+  -H 'accept: */*'
+
+# 13. DELETE /api/links/{code} — 404 Not Found (повторне видалення вже видаленого коду)
+curl -X 'DELETE' \
+  'http://localhost:8080/api/links/express-docs' \
+  -H 'accept: */*'
+
+# 14. GET /health — 200 OK (сервер і база даних працюють)
+curl -X 'GET' \
+  'http://localhost:8080/health' \
+  -H 'accept: */*'
+
+# 15. GET /health — 503 Service Unavailable (після зупинки БД: docker compose stop db)
+curl -X 'GET' \
+  'http://localhost:8080/health' \
+  -H 'accept: */*'
+
+# 16. GET /api/links — 500 Internal Server Error (запит до API при зупиненій БД)
+curl -X 'GET' \
+  'http://localhost:8080/api/links' \
+  -H 'accept: */*'
